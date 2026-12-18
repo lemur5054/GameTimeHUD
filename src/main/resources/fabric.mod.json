@@ -1,0 +1,48 @@
+
+{
+	"schemaVersion": 1,
+	"id": "clocks",
+	"version": "${version}",
+	"name": "GameTimeHUD",
+	"description": "Displays real-world and Minecraft time, with optional villager activity information and configurable HUD settings.",
+	"authors": [
+		"thelemur55"
+	],
+	"contact": {
+		"homepage": "https://github.com/lemur5054/GameTimeHUD",
+		"sources": "https://github.com/lemur5054/GameTimeHUD"
+	},
+	"license": "MIT",
+	"icon": "assets/clocks/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.example.clocks.GameTimeHUD"
+		],
+		"client": [
+			"com.example.clocks.client.GameTimeHUDClient"
+		],
+		"modmenu": [
+			"com.example.clocks.client.ClocksModMenu"
+		]
+	},
+	"mixins": [
+		"clocks.mixins.json",
+		{
+			"config": "clocks.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	},
+	"custom": {
+		"modmenu:clientsideOnly": true
+	}
+}
