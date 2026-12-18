@@ -1,0 +1,22 @@
+
+# Gradle
+.gradle/
+build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Minecraft development
+run/
+logs/
+crash-reports/
+
+# Local configuration
+config/
+*.local
+
+# Operating system
+.DS_Store
+Thumbs.db
