@@ -5,6 +5,7 @@
   "version": "${version}",
   "name": "GameTimeHUD",
   "description": "Displays real-world time, Minecraft time, and villager activity on the HUD.",
+  "icon": "assets/clocks/clock.png",
   "authors": [
     "thelemur55"
   ],

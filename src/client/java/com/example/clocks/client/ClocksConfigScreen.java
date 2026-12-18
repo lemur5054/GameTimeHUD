@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 
 import java.util.Locale;
@@ -62,13 +63,11 @@ public class ClocksConfigScreen extends Screen {
         int leftX = centerX - BUTTON_WIDTH - GAP / 2;
         int rightX = centerX + GAP / 2;
 
-        int contentWidth = BUTTON_WIDTH * 2 + GAP;
-
         switch (page) {
             case MAIN -> initMain(centerX);
             case GENERAL -> initGeneral(leftX, rightX);
             case DISPLAY -> initDisplay(leftX, rightX);
-            case POSITION -> initPosition(leftX, rightX, contentWidth);
+            case POSITION -> initPosition(leftX, rightX);
         }
 
         initFooter(leftX, rightX);
@@ -77,26 +76,9 @@ public class ClocksConfigScreen extends Screen {
     private void initMain(int centerX) {
         int y = height / 2 - 65;
 
-        addCategoryButton(
-                centerX,
-                y,
-                "General",
-                Page.GENERAL
-        );
-
-        addCategoryButton(
-                centerX,
-                y + 30,
-                "Display",
-                Page.DISPLAY
-        );
-
-        addCategoryButton(
-                centerX,
-                y + 60,
-                "Position & Size",
-                Page.POSITION
-        );
+        addCategoryButton(centerX, y, "General", Page.GENERAL);
+        addCategoryButton(centerX, y + 30, "Display", Page.DISPLAY);
+        addCategoryButton(centerX, y + 60, "Position & Size", Page.POSITION);
     }
 
     private void addCategoryButton(
@@ -175,72 +157,61 @@ public class ClocksConfigScreen extends Screen {
         );
     }
 
-    private void initPosition(
-            int leftX,
-            int rightX,
-            int contentWidth
-    ) {
+    private void initPosition(int leftX, int rightX) {
         int y = height / 2 - 65;
+
+        // Top row: Alignment and Vertical Offset
 
         addDrawableChild(
                 ButtonWidget.builder(
-                        Text.literal(
-                                "Alignment: " + alignmentLabel()
-                        ),
+                        Text.literal("Alignment: " + alignmentLabel()),
                         button -> {
                             cycleAlignment();
                             refresh();
                         }
                 ).dimensions(
-                        width / 2 - contentWidth / 2,
+                        leftX,
                         y,
-                        contentWidth,
+                        BUTTON_WIDTH,
                         BUTTON_HEIGHT
                 ).build()
         );
 
+        ySlider = new ConfigSlider(
+                rightX, y,
+                BUTTON_WIDTH, BUTTON_HEIGHT,
+                "Vertical Offset",
+                -500, 500,
+                ClocksConfig.INSTANCE.y,
+                value -> ClocksConfig.INSTANCE.y = (int) Math.round(value),
+                "%.0f"
+        );
+
+        // Bottom row: HUD Scale and Horizontal Offset
+
         scaleSlider = new ConfigSlider(
-                leftX,
-                y + 32,
-                BUTTON_WIDTH,
-                BUTTON_HEIGHT,
+                leftX, y + 32,
+                BUTTON_WIDTH, BUTTON_HEIGHT,
                 "HUD Scale",
-                0.5,
-                4.0,
+                0.5, 4.0,
                 ClocksConfig.INSTANCE.scale,
                 value -> ClocksConfig.INSTANCE.scale = value,
                 "%.2fx"
         );
 
         xSlider = new ConfigSlider(
-                rightX,
-                y + 32,
-                BUTTON_WIDTH,
-                BUTTON_HEIGHT,
+                rightX, y + 32,
+                BUTTON_WIDTH, BUTTON_HEIGHT,
                 "Horizontal Offset",
-                -500,
-                500,
+                -500, 500,
                 ClocksConfig.INSTANCE.x,
                 value -> ClocksConfig.INSTANCE.x = (int) Math.round(value),
                 "%.0f"
         );
 
-        ySlider = new ConfigSlider(
-                leftX,
-                y + 62,
-                BUTTON_WIDTH,
-                BUTTON_HEIGHT,
-                "Vertical Offset",
-                -500,
-                500,
-                ClocksConfig.INSTANCE.y,
-                value -> ClocksConfig.INSTANCE.y = (int) Math.round(value),
-                "%.0f"
-        );
-
+        addDrawableChild(ySlider);
         addDrawableChild(scaleSlider);
         addDrawableChild(xSlider);
-        addDrawableChild(ySlider);
     }
 
     private void addToggle(
@@ -259,10 +230,8 @@ public class ClocksConfigScreen extends Screen {
                             refresh();
                         }
                 ).dimensions(
-                        x,
-                        y,
-                        BUTTON_WIDTH,
-                        BUTTON_HEIGHT
+                        x, y,
+                        BUTTON_WIDTH, BUTTON_HEIGHT
                 ).build()
         );
     }
@@ -321,10 +290,8 @@ public class ClocksConfigScreen extends Screen {
                                     refresh();
                                 }
                         ).dimensions(
-                                leftX,
-                                footerY,
-                                BUTTON_WIDTH,
-                                BUTTON_HEIGHT
+                                leftX, footerY,
+                                BUTTON_WIDTH, BUTTON_HEIGHT
                         ).build()
                 );
 
@@ -336,10 +303,8 @@ public class ClocksConfigScreen extends Screen {
                                     refresh();
                                 }
                         ).dimensions(
-                                rightX,
-                                footerY,
-                                BUTTON_WIDTH,
-                                BUTTON_HEIGHT
+                                rightX, footerY,
+                                BUTTON_WIDTH, BUTTON_HEIGHT
                         ).build()
                 );
             } else {
@@ -351,10 +316,8 @@ public class ClocksConfigScreen extends Screen {
                                     refresh();
                                 }
                         ).dimensions(
-                                leftX,
-                                footerY,
-                                BUTTON_WIDTH,
-                                BUTTON_HEIGHT
+                                leftX, footerY,
+                                BUTTON_WIDTH, BUTTON_HEIGHT
                         ).build()
                 );
 
@@ -363,10 +326,8 @@ public class ClocksConfigScreen extends Screen {
                                 Text.literal("Done"),
                                 button -> close()
                         ).dimensions(
-                                rightX,
-                                footerY,
-                                BUTTON_WIDTH,
-                                BUTTON_HEIGHT
+                                rightX, footerY,
+                                BUTTON_WIDTH, BUTTON_HEIGHT
                         ).build()
                 );
             }
@@ -376,10 +337,8 @@ public class ClocksConfigScreen extends Screen {
                             Text.literal("< Back"),
                             button -> openPage(Page.MAIN)
                     ).dimensions(
-                            leftX,
-                            footerY,
-                            BUTTON_WIDTH,
-                            BUTTON_HEIGHT
+                            leftX, footerY,
+                            BUTTON_WIDTH, BUTTON_HEIGHT
                     ).build()
             );
 
@@ -388,10 +347,8 @@ public class ClocksConfigScreen extends Screen {
                             Text.literal("Done"),
                             button -> close()
                     ).dimensions(
-                            rightX,
-                            footerY,
-                            BUTTON_WIDTH,
-                            BUTTON_HEIGHT
+                            rightX, footerY,
+                            BUTTON_WIDTH, BUTTON_HEIGHT
                     ).build()
             );
         }
@@ -413,6 +370,21 @@ public class ClocksConfigScreen extends Screen {
                     )
             );
         }
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        if (input.key() == 256) {
+            if (page != Page.MAIN) {
+                openPage(Page.MAIN);
+            } else {
+                close();
+            }
+
+            return true;
+        }
+
+        return super.keyPressed(input);
     }
 
     @Override
@@ -513,10 +485,8 @@ public class ClocksConfigScreen extends Screen {
                 String format
         ) {
             super(
-                    x,
-                    y,
-                    width,
-                    height,
+                    x, y,
+                    width, height,
                     Text.empty(),
                     normalise(initialValue, min, max)
             );
@@ -575,6 +545,7 @@ public class ClocksConfigScreen extends Screen {
             }
 
             double step = 1.0 / (max - min);
+
             value = Math.max(
                     0.0,
                     Math.min(
