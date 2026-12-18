@@ -51,6 +51,8 @@ java {
 }
 
 jar {
+	archiveFileName = "GameTimeHUD-26.1.jar"
+
 	def projectName = project.name
 	inputs.property "projectName", projectName
 
