@@ -51,7 +51,7 @@ java {
 }
 
 jar {
-	archiveFileName = "GameTimeHUD-26.2.jar"
+	archiveFileName = "GameTimeHUD-26.3.jar"
 
 	def projectName = project.name
 	inputs.property "projectName", projectName

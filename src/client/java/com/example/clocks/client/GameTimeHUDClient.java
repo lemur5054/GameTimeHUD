@@ -30,7 +30,7 @@ public class GameTimeHUDClient implements ClientModInitializer {
 		toggleModKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping(
 						"key.clocks.toggle_mod",
-						InputConstants.Type.KEYSYM,
+						InputConstants.Type.KEYBOARD,
 						InputConstants.UNKNOWN.getValue(),
 						CATEGORY
 				)
@@ -40,7 +40,7 @@ public class GameTimeHUDClient implements ClientModInitializer {
 		openSettingsKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping(
 						"key.clocks.open_settings",
-						InputConstants.Type.KEYSYM,
+						InputConstants.Type.KEYBOARD,
 						InputConstants.UNKNOWN.getValue(),
 						CATEGORY
 				)
