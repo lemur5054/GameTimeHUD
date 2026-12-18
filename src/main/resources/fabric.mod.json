@@ -13,7 +13,7 @@
 		"sources": "https://github.com/lemur5054/GameTimeHUD"
 	},
 	"license": "MIT",
-	"icon": "assets/clocks/icon.png",
+	"icon": "assets/clocks/clock.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
