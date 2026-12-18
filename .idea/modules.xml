@@ -2,9 +2,9 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.client.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.client.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.main.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.test.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/GameTimeHUD.client.iml" filepath="$PROJECT_DIR$/.idea/modules/GameTimeHUD.client.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/GameTimeHUD.main.iml" filepath="$PROJECT_DIR$/.idea/modules/GameTimeHUD.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/GameTimeHUD.test.iml" filepath="$PROJECT_DIR$/.idea/modules/GameTimeHUD.test.iml" />
     </modules>
   </component>
 </project>
