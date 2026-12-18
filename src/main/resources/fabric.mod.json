@@ -26,16 +26,9 @@
 			"com.example.clocks.client.ClocksModMenu"
 		]
 	},
-	"mixins": [
-		"clocks.mixins.json",
-		{
-			"config": "clocks.client.mixins.json",
-			"environment": "client"
-		}
-	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.2",
+		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
 	},
@@ -46,3 +39,4 @@
 		"modmenu:clientsideOnly": true
 	}
 }
+
