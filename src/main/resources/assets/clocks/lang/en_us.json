@@ -1,6 +1,6 @@
 
 {
-  "key.category.clocks.general": "Clocks",
-  "key.clocks.open_settings": "Open Clocks Settings",
-  "key.clocks.toggle_mod": "Toggle Clocks"
+  "key.category.clocks.main": "GameTimeHUD",
+  "key.clocks.toggle_mod": "Toggle GameTimeHUD",
+  "key.clocks.open_settings": "Open GameTimeHUD Settings"
 }

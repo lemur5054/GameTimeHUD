@@ -1,10 +1,8 @@
 
 package com.example.clocks.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -23,11 +21,14 @@ public class ClocksHud {
     private static final int PADDING = 4;
     private static final int LINE_HEIGHT = 11;
 
-    public static void render(DrawContext context, RenderTickCounter tick) {
+    public static void render(
+            GuiGraphicsExtractor graphics,
+            net.minecraft.client.DeltaTracker delta
+    ) {
 
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
 
-        if (mc.player == null || mc.world == null || mc.options.hudHidden) {
+        if (mc.player == null || mc.level == null) {
             return;
         }
 
@@ -41,7 +42,6 @@ public class ClocksHud {
             return;
         }
 
-        // Validate scale.
         double configuredScale = cfg.scale;
 
         if (!Double.isFinite(configuredScale)) {
@@ -53,93 +53,135 @@ public class ClocksHud {
                 Math.min(configuredScale, 4.0)
         );
 
-        // Real-world time.
         String irl = LocalTime.now().format(
                 DateTimeFormatter.ofPattern(
                         cfg.format24h ? "HH:mm" : "hh:mm a"
                 )
         );
 
-        // Minecraft time.
-        long dayTime = mc.world.getTimeOfDay();
+        long dayTime = mc.level.getOverworldClockTime();
 
         String mcTime = formatMc(dayTime, cfg.format24h);
 
-        String line1 = cfg.showIrl ? "IRL: " + irl : null;
-        String line2 = cfg.showMc ? "MC: " + mcTime : null;
-
-        // Villager status.
         VillagerStatus villagerStatus = getVillagerStatus(dayTime);
 
-        String line3 = cfg.showVillagerStatus
-                ? "Villagers: " + villagerStatus.text
-                : null;
-
-        // Build the clock lines.
-        List<String> whiteLines = new ArrayList<>();
+        List<HudLine> lines = new ArrayList<>();
 
         if (cfg.separateLines) {
 
-            if (line1 != null) {
-                whiteLines.add(line1);
+            if (cfg.showIrl) {
+                lines.add(new HudLine(
+                        List.of(new TextPart("IRL: " + irl, TEXT_COLOR))
+                ));
             }
 
-            if (line2 != null) {
-                whiteLines.add(line2);
+            if (cfg.showMc) {
+                lines.add(new HudLine(
+                        List.of(new TextPart("MC: " + mcTime, TEXT_COLOR))
+                ));
+            }
+
+            if (cfg.showVillagerStatus) {
+                lines.add(new HudLine(
+                        List.of(new TextPart(
+                                "Villagers: " + villagerStatus.text,
+                                villagerStatus.color
+                        ))
+                ));
             }
 
         } else {
 
-            String combined;
+            List<TextPart> combined = new ArrayList<>();
 
-            if (line1 == null) {
-                combined = line2;
-            } else if (line2 == null) {
-                combined = line1;
-            } else {
-                combined = line1 + " | " + line2;
+            if (cfg.showIrl) {
+                combined.add(new TextPart("IRL: " + irl, TEXT_COLOR));
             }
 
-            if (combined != null) {
-                whiteLines.add(combined);
+            if (cfg.showMc) {
+                if (!combined.isEmpty()) {
+                    combined.add(new TextPart(" | ", TEXT_COLOR));
+                }
+
+                combined.add(new TextPart("MC: " + mcTime, TEXT_COLOR));
+            }
+
+            if (cfg.showVillagerStatus) {
+                if (!combined.isEmpty()) {
+                    combined.add(new TextPart(" | ", TEXT_COLOR));
+                }
+
+                combined.add(new TextPart(
+                        "Villagers: " + villagerStatus.text,
+                        villagerStatus.color
+                ));
+            }
+
+            if (!combined.isEmpty()) {
+                lines.add(new HudLine(combined));
             }
         }
 
-        // Calculate background dimensions.
-        var textRenderer = mc.textRenderer;
-
+        // Calculate HUD dimensions.
         int textWidth = 0;
 
-        for (String line : whiteLines) {
-            textWidth = Math.max(
-                    textWidth,
-                    textRenderer.getWidth(line)
-            );
+        for (HudLine line : lines) {
+            int lineWidth = 0;
+
+            for (TextPart part : line.parts) {
+                lineWidth += mc.font.width(part.text);
+            }
+
+            textWidth = Math.max(textWidth, lineWidth);
         }
 
-        if (line3 != null) {
-            textWidth = Math.max(
-                    textWidth,
-                    textRenderer.getWidth(line3)
-            );
-        }
+        int textHeight = lines.size() * LINE_HEIGHT;
 
-        int totalLines = whiteLines.size() + (line3 != null ? 1 : 0);
-
-        int textHeight = totalLines * LINE_HEIGHT;
+        // Screen dimensions in GUI-scaled coordinates.
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
 
         int x = cfg.x;
         int y = cfg.y;
 
-        var matrices = context.getMatrices();
+        // Calculate position using selected alignment.
+        String alignment = cfg.alignment == null
+                ? "TOP_LEFT"
+                : cfg.alignment;
 
-        matrices.pushMatrix();
-        matrices.scale(scale, scale);
+        switch (alignment) {
 
-        // Background.
+            case "TOP_RIGHT" -> {
+                x = screenWidth - textWidth - cfg.x;
+                y = cfg.y;
+            }
+
+            case "BOTTOM_LEFT" -> {
+                x = cfg.x;
+                y = screenHeight - textHeight - cfg.y;
+            }
+
+            case "BOTTOM_RIGHT" -> {
+                x = screenWidth - textWidth - cfg.x;
+                y = screenHeight - textHeight - cfg.y;
+            }
+
+            case "CENTER" -> {
+                x = (screenWidth - textWidth) / 2 + cfg.x;
+                y = (screenHeight - textHeight) / 2 + cfg.y;
+            }
+
+            default -> {
+                x = cfg.x;
+                y = cfg.y;
+            }
+        }
+
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(scale, scale);
+
         if (!cfg.transparentBackground) {
-
-            context.fill(
+            graphics.fill(
                     x - PADDING,
                     y - PADDING,
                     x + textWidth + PADDING,
@@ -148,81 +190,53 @@ public class ClocksHud {
             );
         }
 
-        // Draw clock lines in white.
-        for (int i = 0; i < whiteLines.size(); i++) {
+        // Render each line and preserve individual colours.
+        for (int i = 0; i < lines.size(); i++) {
 
-            context.drawText(
-                    textRenderer,
-                    Text.literal(whiteLines.get(i)),
-                    x,
-                    y + (i * LINE_HEIGHT),
-                    TEXT_COLOR,
-                    true
-            );
+            int drawX = x;
+            int drawY = y + (i * LINE_HEIGHT);
+
+            for (TextPart part : lines.get(i).parts) {
+
+                graphics.text(
+                        mc.font,
+                        part.text,
+                        drawX,
+                        drawY,
+                        part.color,
+                        true
+                );
+
+                drawX += mc.font.width(part.text);
+            }
         }
 
-        // Draw villager status in its activity colour.
-        if (line3 != null) {
-
-            context.drawText(
-                    textRenderer,
-                    Text.literal(line3),
-                    x,
-                    y + (whiteLines.size() * LINE_HEIGHT),
-                    villagerStatus.color,
-                    true
-            );
-        }
-
-        matrices.popMatrix();
+        graphics.pose().popMatrix();
     }
 
-    // Determine villager activity from Minecraft world time.
     private static VillagerStatus getVillagerStatus(long dayTime) {
 
         long time = Math.floorMod(dayTime, 24000L);
 
-        // Before waking.
-        if (time < 10) {
-            return new VillagerStatus("Asleep", RED);
-        }
-
-        // 06:00 - 08:00
         if (time < 2000) {
             return new VillagerStatus("Waking up", YELLOW);
         }
 
-        // 08:00 - 15:00
         if (time < 9000) {
             return new VillagerStatus("Working / Trading", GREEN);
         }
 
-        // 15:00 - 17:00
         if (time < 11000) {
             return new VillagerStatus("Meeting / Socialising", YELLOW);
         }
 
-        // 17:00 - 18:00
         if (time < 12000) {
             return new VillagerStatus("Going to sleep", YELLOW);
         }
 
-        // 18:00 - 06:00
         return new VillagerStatus("Asleep", RED);
     }
 
-    private static class VillagerStatus {
-
-        private final String text;
-        private final int color;
-
-        private VillagerStatus(String text, int color) {
-            this.text = text;
-            this.color = color;
-        }
-    }
-
-    // Format Minecraft time.
     private static String formatMc(long dayTime, boolean h24) {
 
         long time = Math.floorMod(dayTime, 24000L);
@@ -249,5 +263,33 @@ public class ClocksHud {
                 minute,
                 ampm
         );
+    }
+
+    private static class HudLine {
+        private final List<TextPart> parts;
+
+        private HudLine(List<TextPart> parts) {
+            this.parts = parts;
+        }
+    }
+
+    private static class TextPart {
+        private final String text;
+        private final int color;
+
+        private TextPart(String text, int color) {
+            this.text = text;
+            this.color = color;
+        }
+    }
+
+    private static class VillagerStatus {
+        private final String text;
+        private final int color;
+
+        private VillagerStatus(String text, int color) {
+            this.text = text;
+            this.color = color;
+        }
     }
 }

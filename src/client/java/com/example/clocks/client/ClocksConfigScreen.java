@@ -1,22 +1,34 @@
 
 package com.example.clocks.client;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.SliderWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import java.util.function.DoubleConsumer;
 
 public class ClocksConfigScreen extends Screen {
 
     private final Screen parent;
 
-    private ConfigSlider scaleSlider;
-    private ConfigSlider xSlider;
-    private ConfigSlider ySlider;
+    private static final int BUTTON_WIDTH = 180;
+    private static final int BUTTON_HEIGHT = 20;
+    private static final int GAP = 6;
+
+    private static final String[] ALIGNMENTS = {
+            "TOP_LEFT",
+            "TOP_RIGHT",
+            "BOTTOM_LEFT",
+            "BOTTOM_RIGHT",
+            "CENTER"
+    };
+
+    private boolean resetConfirmation = false;
 
     public ClocksConfigScreen(Screen parent) {
-        super(Text.literal("Clocks config"));
+        super(Component.literal("GameTimeHUD Settings"));
         this.parent = parent;
     }
 
@@ -25,274 +37,349 @@ public class ClocksConfigScreen extends Screen {
 
         ClocksConfig cfg = ClocksConfig.INSTANCE;
 
-        int cx = this.width / 2;
-        int y = 30;
-        int gap = 23;
-        int btnW = 140;
+        int centerX = this.width / 2;
+        int leftX = centerX - BUTTON_WIDTH - GAP / 2;
+        int rightX = centerX + GAP / 2;
 
-        // Main settings.
+        int startY = 55;
+        int row = 26;
 
-        addDrawableChild(ButtonWidget.builder(
-                label("Mod Enabled", cfg.enabled),
-                b -> {
-                    cfg.enabled = !cfg.enabled;
-                    b.setMessage(label("Mod Enabled", cfg.enabled));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
+        // GENERAL SETTINGS
 
-        y += gap;
+        addToggle(leftX, startY, "HUD Enabled",
+                cfg.enabled, value -> cfg.enabled = value);
 
-        addDrawableChild(ButtonWidget.builder(
-                label("Show IRL", cfg.showIrl),
-                b -> {
-                    cfg.showIrl = !cfg.showIrl;
-                    b.setMessage(label("Show IRL", cfg.showIrl));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
+        addToggle(rightX, startY, "IRL Time",
+                cfg.showIrl, value -> cfg.showIrl = value);
 
-        y += gap;
+        addToggle(leftX, startY + row, "Minecraft Time",
+                cfg.showMc, value -> cfg.showMc = value);
 
-        addDrawableChild(ButtonWidget.builder(
-                label("Show MC", cfg.showMc),
-                b -> {
-                    cfg.showMc = !cfg.showMc;
-                    b.setMessage(label("Show MC", cfg.showMc));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
+        addToggle(rightX, startY + row, "Villager Status",
+                cfg.showVillagerStatus,
+                value -> cfg.showVillagerStatus = value);
 
-        y += gap;
+        // DISPLAY SETTINGS
 
-        addDrawableChild(ButtonWidget.builder(
-                label("Villager Status", cfg.showVillagerStatus),
-                b -> {
-                    cfg.showVillagerStatus = !cfg.showVillagerStatus;
-                    b.setMessage(label("Villager Status", cfg.showVillagerStatus));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
+        addToggle(leftX, startY + row * 3, "24-Hour Format",
+                cfg.format24h, value -> cfg.format24h = value);
 
-        y += gap;
+        // Inverted option: ON means one combined line.
+        addToggle(rightX, startY + row * 3, "Single Line",
+                !cfg.separateLines,
+                value -> cfg.separateLines = !value);
 
-        addDrawableChild(ButtonWidget.builder(
-                label("24h Format", cfg.format24h),
-                b -> {
-                    cfg.format24h = !cfg.format24h;
-                    b.setMessage(label("24h Format", cfg.format24h));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
+        // Inverted option: ON means background is visible.
+        addToggle(leftX, startY + row * 4, "Show Background",
+                !cfg.transparentBackground,
+                value -> cfg.transparentBackground = !value);
 
-        y += gap;
+        // POSITION AND SIZE
 
-        addDrawableChild(ButtonWidget.builder(
-                label("Separate Lines", cfg.separateLines),
-                b -> {
-                    cfg.separateLines = !cfg.separateLines;
-                    b.setMessage(label("Separate Lines", cfg.separateLines));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
+        addButton(
+                leftX,
+                startY + row * 6,
+                "Alignment: " + getAlignmentName(cfg.alignment),
+                this::cycleAlignment
+        );
 
-        y += gap;
-
-        addDrawableChild(ButtonWidget.builder(
-                label("Transparent BG", cfg.transparentBackground),
-                b -> {
-                    cfg.transparentBackground = !cfg.transparentBackground;
-                    b.setMessage(label("Transparent BG", cfg.transparentBackground));
-                    ClocksConfig.save();
-                }
-        ).dimensions(cx - 160, y, btnW, 20).build());
-
-        // Sliders.
-
-        y = 30;
-
-        scaleSlider = new ConfigSlider(
-                cx + 20, y, btnW, 20,
-                "Scale",
-                0.25, 4.0,
+        addSlider(
+                leftX,
+                startY + row * 7,
+                "HUD Scale",
+                0.5,
+                3.0,
                 cfg.scale,
-                2,
-                0.05,
-                v -> cfg.scale = v
+                0.1,
+                value -> cfg.scale = value,
+                "%.1f"
         );
 
-        addDrawableChild(scaleSlider);
-
-        y += gap;
-
-        xSlider = new ConfigSlider(
-                cx + 20, y, btnW, 20,
-                "X",
-                0, Math.max(1, this.width - 100),
+        addSlider(
+                rightX,
+                startY + row * 7,
+                "Horizontal Offset",
+                0,
+                400,
                 cfg.x,
-                0,
-                1.0,
-                v -> cfg.x = (int) v
+                1,
+                value -> cfg.x = (int) Math.round(value),
+                "%.0f"
         );
 
-        addDrawableChild(xSlider);
-
-        y += gap;
-
-        ySlider = new ConfigSlider(
-                cx + 20, y, btnW, 20,
-                "Y",
-                0, Math.max(1, this.height - 40),
+        addSlider(
+                leftX,
+                startY + row * 8,
+                "Vertical Offset",
+                0,
+                250,
                 cfg.y,
-                0,
-                1.0,
-                v -> cfg.y = (int) v
+                1,
+                value -> cfg.y = (int) Math.round(value),
+                "%.0f"
         );
 
-        addDrawableChild(ySlider);
+        // RESET AND DONE
 
-        // Reset button.
+        String resetText = resetConfirmation
+                ? "Confirm Reset?"
+                : "Reset Defaults";
 
-        addDrawableChild(ButtonWidget.builder(
-                Text.literal("Reset To Default"),
-                b -> {
-                    ClocksConfig.reset();
+        addButton(
+                leftX,
+                this.height - 35,
+                resetText,
+                () -> {
 
-                    if (this.client != null) {
-                        this.client.setScreen(
-                                new ClocksConfigScreen(this.parent)
-                        );
+                    if (!resetConfirmation) {
+                        resetConfirmation = true;
+                    } else {
+                        ClocksConfig.reset();
+                        resetConfirmation = false;
+                    }
+
+                    rebuildWidgets();
+                }
+        );
+
+        addButton(
+                rightX,
+                this.height - 35,
+                resetConfirmation ? "Cancel" : "Done",
+                () -> {
+
+                    if (resetConfirmation) {
+                        resetConfirmation = false;
+                        rebuildWidgets();
+                    } else {
+                        onClose();
                     }
                 }
-        ).dimensions(
-                cx - 160,
-                this.height - 30,
-                btnW,
-                20
-        ).build());
-
-        // Done button.
-
-        addDrawableChild(ButtonWidget.builder(
-                Text.literal("Done"),
-                b -> this.close()
-        ).dimensions(
-                cx + 20,
-                this.height - 30,
-                btnW,
-                20
-        ).build());
-    }
-
-    // Mouse wheel controls.
-
-    @Override
-    public boolean mouseScrolled(
-            double mouseX,
-            double mouseY,
-            double horizontalAmount,
-            double verticalAmount
-    ) {
-
-        if (scaleSlider != null && scaleSlider.isMouseOver(mouseX, mouseY)) {
-            scaleSlider.adjustByScroll(verticalAmount);
-            return true;
-        }
-
-        if (xSlider != null && xSlider.isMouseOver(mouseX, mouseY)) {
-            xSlider.adjustByScroll(verticalAmount);
-            return true;
-        }
-
-        if (ySlider != null && ySlider.isMouseOver(mouseX, mouseY)) {
-            ySlider.adjustByScroll(verticalAmount);
-            return true;
-        }
-
-        return super.mouseScrolled(
-                mouseX,
-                mouseY,
-                horizontalAmount,
-                verticalAmount
         );
     }
 
+    private void cycleAlignment() {
+
+        ClocksConfig cfg = ClocksConfig.INSTANCE;
+
+        int currentIndex = 0;
+
+        for (int i = 0; i < ALIGNMENTS.length; i++) {
+            if (ALIGNMENTS[i].equals(cfg.alignment)) {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        cfg.alignment = ALIGNMENTS[
+                (currentIndex + 1) % ALIGNMENTS.length
+                ];
+
+        saveAndRefresh();
+    }
+
+    private String getAlignmentName(String alignment) {
+
+        if (alignment == null) {
+            return "Top Left";
+        }
+
+        return switch (alignment) {
+            case "TOP_RIGHT" -> "Top Right";
+            case "BOTTOM_LEFT" -> "Bottom Left";
+            case "BOTTOM_RIGHT" -> "Bottom Right";
+            case "CENTER" -> "Centre";
+            default -> "Top Left";
+        };
+    }
+
+    private void addToggle(
+            int x,
+            int y,
+            String name,
+            boolean currentValue,
+            java.util.function.Consumer<Boolean> setter
+    ) {
+
+        addButton(
+                x,
+                y,
+                name + ": " + (currentValue ? "ON" : "OFF"),
+                () -> {
+                    setter.accept(!currentValue);
+                    saveAndRefresh();
+                }
+        );
+    }
+
+    private void addButton(
+            int x,
+            int y,
+            String label,
+            Runnable action
+    ) {
+
+        this.addRenderableWidget(
+                Button.builder(
+                        Component.literal(label),
+                        button -> action.run()
+                ).bounds(
+                        x,
+                        y,
+                        BUTTON_WIDTH,
+                        BUTTON_HEIGHT
+                ).build()
+        );
+    }
+
+    private void addSlider(
+            int x,
+            int y,
+            String name,
+            double minimum,
+            double maximum,
+            double initialValue,
+            double scrollStep,
+            DoubleConsumer setter,
+            String format
+    ) {
+
+        double clamped = Math.max(
+                minimum,
+                Math.min(maximum, initialValue)
+        );
+
+        double normalized = (clamped - minimum)
+                / (maximum - minimum);
+
+        this.addRenderableWidget(
+                new ConfigSlider(
+                        x,
+                        y,
+                        BUTTON_WIDTH,
+                        BUTTON_HEIGHT,
+                        name,
+                        normalized,
+                        minimum,
+                        maximum,
+                        scrollStep,
+                        setter,
+                        format
+                )
+        );
+    }
+
+    private void saveAndRefresh() {
+        ClocksConfig.save();
+        rebuildWidgets();
+    }
+
     @Override
-    public void render(
-            DrawContext context,
+    public void onClose() {
+        ClocksConfig.save();
+        this.minecraft.setScreen(parent);
+    }
+
+    @Override
+    public void extractRenderState(
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY,
             float delta
     ) {
 
-        context.drawText(
-                this.textRenderer,
+        super.extractRenderState(
+                graphics,
+                mouseX,
+                mouseY,
+                delta
+        );
+
+        int centerX = this.width / 2;
+        int leftX = centerX - BUTTON_WIDTH - GAP / 2;
+
+        graphics.centeredText(
+                this.font,
                 this.title,
-                this.width / 2 - this.textRenderer.getWidth(this.title) / 2,
-                12,
-                0xFFFFFF,
+                centerX,
+                20,
+                0xFFFFFFFF
+        );
+
+        graphics.text(
+                this.font,
+                "GENERAL",
+                leftX,
+                39,
+                0xFF55FFFF,
                 true
         );
 
-        super.render(context, mouseX, mouseY, delta);
+        graphics.text(
+                this.font,
+                "DISPLAY",
+                leftX,
+                115,
+                0xFF55FFFF,
+                true
+        );
+
+        graphics.text(
+                this.font,
+                "POSITION & SIZE",
+                leftX,
+                190,
+                0xFF55FFFF,
+                true
+        );
+
+        graphics.centeredText(
+                this.font,
+                Component.literal("Changes are saved automatically"),
+                centerX,
+                this.height - 48,
+                0xFFAAAAAA
+        );
     }
 
-    @Override
-    public void close() {
-        if (this.client != null) {
-            this.client.setScreen(this.parent);
-        }
-    }
-
-    private static Text label(String name, boolean on) {
-        return Text.literal(name + ": ")
-                .append(
-                        Text.literal(on ? "ON" : "OFF")
-                                .styled(s -> s.withColor(
-                                        on ? 0x55FF55 : 0xFF5555
-                                ))
-                );
-    }
-
-    static class ConfigSlider extends SliderWidget {
+    private static class ConfigSlider extends AbstractSliderButton {
 
         private final String name;
-        private final double min;
-        private final double max;
-        private final int decimals;
+        private final double minimum;
+        private final double maximum;
         private final double scrollStep;
+        private final DoubleConsumer setter;
+        private final String format;
 
-        private final java.util.function.DoubleConsumer setter;
-
-        ConfigSlider(
+        protected ConfigSlider(
                 int x,
                 int y,
-                int w,
-                int h,
+                int width,
+                int height,
                 String name,
-                double min,
-                double max,
-                double current,
-                int decimals,
+                double initialValue,
+                double minimum,
+                double maximum,
                 double scrollStep,
-                java.util.function.DoubleConsumer setter
+                DoubleConsumer setter,
+                String format
         ) {
 
             super(
-                    x, y, w, h,
-                    Text.literal(name),
-                    Math.max(0.0, Math.min(
-                            1.0,
-                            (current - min) / (max - min)
-                    ))
+                    x,
+                    y,
+                    width,
+                    height,
+                    Component.empty(),
+                    initialValue
             );
 
             this.name = name;
-            this.min = min;
-            this.max = max;
-            this.decimals = decimals;
+            this.minimum = minimum;
+            this.maximum = maximum;
             this.scrollStep = scrollStep;
             this.setter = setter;
+            this.format = format;
 
             updateMessage();
         }
@@ -300,48 +387,60 @@ public class ClocksConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
 
-            double v = min + this.value * (max - min);
+            double actualValue = minimum
+                    + value * (maximum - minimum);
 
-            String displayedValue;
-
-            if (decimals == 0) {
-                displayedValue = String.valueOf((int) Math.round(v));
-            } else {
-                displayedValue = String.format(
-                        "%." + decimals + "f",
-                        v
-                );
-            }
-
-            setMessage(Text.literal(name + ": " + displayedValue));
+            setMessage(
+                    Component.literal(
+                            name + ": "
+                                    + String.format(format, actualValue)
+                    )
+            );
         }
 
         @Override
         protected void applyValue() {
 
-            double v = min + this.value * (max - min);
+            double actualValue = minimum
+                    + value * (maximum - minimum);
 
-            setter.accept(v);
+            setter.accept(actualValue);
+
             ClocksConfig.save();
-        }
-
-        public void adjustByScroll(double amount) {
-
-            if (amount == 0) {
-                return;
-            }
-
-            double current = min + this.value * (max - min);
-
-            double newValue = current
-                    + (amount > 0 ? scrollStep : -scrollStep);
-
-            newValue = Math.max(min, Math.min(max, newValue));
-
-            this.value = (newValue - min) / (max - min);
 
             updateMessage();
+        }
+
+        @Override
+        public boolean mouseScrolled(
+                double mouseX,
+                double mouseY,
+                double scrollX,
+                double scrollY
+        ) {
+
+            if (!this.isMouseOver(mouseX, mouseY)) {
+                return false;
+            }
+
+            if (scrollY == 0) {
+                return true;
+            }
+
+            double adjustment = scrollStep
+                    / (maximum - minimum);
+
+            value = Math.max(
+                    0.0,
+                    Math.min(
+                            1.0,
+                            value + Math.signum(scrollY) * adjustment
+                    )
+            );
+
             applyValue();
+
+            return true;
         }
     }
 }
