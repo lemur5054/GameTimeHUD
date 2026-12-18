@@ -1,5 +1,6 @@
 
 {
   "key.category.clocks.general": "Clocks",
-  "key.clocks.open_settings": "Open Clocks Settings"
+  "key.clocks.open_settings": "Open Clocks Settings",
+  "key.clocks.toggle_mod": "Toggle Clocks"
 }
