@@ -351,7 +351,7 @@ public class ClocksConfigScreen extends Screen {
     }
 
     private void refresh() {
-        minecraft.setScreen(
+        minecraft.gui.setScreen(
                 new ClocksConfigScreen(parent, page, resetConfirmation)
         );
     }
@@ -412,7 +412,7 @@ public class ClocksConfigScreen extends Screen {
     @Override
     public void onClose() {
         ClocksConfig.save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
@@ -549,4 +549,3 @@ public class ClocksConfigScreen extends Screen {
         }
     }
 }
-

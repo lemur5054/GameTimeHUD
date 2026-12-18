@@ -7,11 +7,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 
 public class GameTimeHUDClient implements ClientModInitializer {
 
@@ -68,8 +66,8 @@ public class GameTimeHUDClient implements ClientModInitializer {
 
 			while (openSettingsKey.consumeClick()) {
 
-				if (client.screen == null) {
-					client.setScreen(
+				if (client.gui.screen() == null) {
+					client.gui.setScreen(
 							new ClocksConfigScreen(null)
 					);
 				}
