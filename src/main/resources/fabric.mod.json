@@ -1,0 +1,30 @@
+
+{
+  "schemaVersion": 1,
+  "id": "clocks",
+  "version": "${version}",
+  "name": "GameTimeHUD",
+  "description": "Displays real-world time, Minecraft time, and villager activity on the HUD.",
+  "authors": [
+    "thelemur55"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.clocks.ClocksMod"
+    ],
+    "client": [
+      "com.example.clocks.client.GameTimeHUDClient"
+    ],
+    "modmenu": [
+      "com.example.clocks.client.ClocksModMenu"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "modmenu": ">=17.0.0"
+  }
+}

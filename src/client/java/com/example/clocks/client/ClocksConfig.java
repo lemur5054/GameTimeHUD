@@ -15,7 +15,7 @@ public class ClocksConfig {
     public boolean enabled = true;
     public boolean showIrl = true;
     public boolean showMc = true;
-    public boolean showVillagerStatus = true;
+    public boolean showVillagerStatus = false;
 
     // Display settings
     public boolean format24h = true;
@@ -26,6 +26,9 @@ public class ClocksConfig {
     public double scale = 1.0;
     public int x = 7;
     public int y = 16;
+
+    // HUD alignment
+    public String alignment = "TOP_LEFT";
 
     public static ClocksConfig INSTANCE = new ClocksConfig();
 
@@ -51,8 +54,14 @@ public class ClocksConfig {
                     INSTANCE = loaded;
                 }
             }
+
+            if (INSTANCE.alignment == null
+                    || !isValidAlignment(INSTANCE.alignment)) {
+                INSTANCE.alignment = "TOP_LEFT";
+            }
+
         } catch (Exception e) {
-            System.err.println("[Clocks] Failed to load config:");
+            System.err.println("[GameTimeHUD] Failed to load config:");
             e.printStackTrace();
 
             INSTANCE = new ClocksConfig();
@@ -61,12 +70,15 @@ public class ClocksConfig {
 
     public static void save() {
         try {
+            Files.createDirectories(path().getParent());
+
             Files.writeString(
                     path(),
                     GSON.toJson(INSTANCE)
             );
+
         } catch (IOException e) {
-            System.err.println("[Clocks] Failed to save config:");
+            System.err.println("[GameTimeHUD] Failed to save config:");
             e.printStackTrace();
         }
     }
@@ -74,5 +86,13 @@ public class ClocksConfig {
     public static void reset() {
         INSTANCE = new ClocksConfig();
         save();
+    }
+
+    private static boolean isValidAlignment(String alignment) {
+        return alignment.equals("TOP_LEFT")
+                || alignment.equals("TOP_RIGHT")
+                || alignment.equals("BOTTOM_LEFT")
+                || alignment.equals("BOTTOM_RIGHT")
+                || alignment.equals("CENTER");
     }
 }
