@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.client.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.client.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.main.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/clocks.test.iml" filepath="$PROJECT_DIR$/.idea/modules/clocks.test.iml" />
